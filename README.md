@@ -1,0 +1,65 @@
+# promote.
+
+Turn a shipped project or a specific release into a launch campaign from inside your coding agent. Promote reads the project, checks the evidence for its claims, and writes posts for the platforms you choose. It uses your existing agent session and requires no separate AI API key.
+
+## Use it in a project
+
+Extract [promote-skill.zip](promote-skill.zip) into your project's skill directory, or copy the entire [promote skill folder](skills/promote) there. The installed path should end in `skills/promote/SKILL.md`.
+
+| Agent | Project skill directory |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/` |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` |
+
+Open the project in your agent and ask:
+
+> Use the promote skill for this project. Reuse the demo I attached and draft posts for Reddit, DEV and LinkedIn.
+
+In Codex, select `$promote`. In agents with slash-skill invocation, use any of these prompts:
+
+```text
+/promote
+/promote --video ./demo.mp4
+/promote --release v1.2.0 --platforms github,dev
+/promote --video-mode none
+```
+
+The default `auto` mode looks for an existing video first. Choose `existing` to reuse media, `generate` to request a fresh Brag render, or `none` for text only. If a requested video is unavailable, the package records what is missing and still includes the text drafts. Generation uses the separately installed [Brag skill](https://github.com/latent-spaces/brag).
+
+## The campaign
+
+Open `promote-output/brief.md` for the launch angle and evidence. The `posts/` directory contains the selected drafts for Reddit, DEV, X, LinkedIn, Hacker News, Product Hunt, YouTube, TikTok, GitHub, or Indie Hackers. In `distribution.md`, the agent records community rules, sources, and conditions for posting. Offline runs flag destinations for manual checks.
+
+`manifest.json` identifies the release, draft files, and media reference. Existing videos stay where they are. New runs keep prior campaign directories. Publication is a separate, explicitly approved action.
+
+To repeat the package check locally, run this from the Promote source directory with Python 3:
+
+```sh
+python skills/promote/scripts/check_campaign.py path/to/promote-output
+```
+
+## Optional Rust CLI
+
+Run `cargo install --path . --locked` from the Promote source directory to install the CLI. Then run these commands from the project you want to promote. Each command prints JSON.
+
+| Command | Result |
+| --- | --- |
+| `promote release v1.2.0` | Exact local tag, its commit and the current project defaults. Omit the tag to find the nearest tag on the first-parent history of HEAD. Requires Git. |
+| `promote config` | Validated project defaults. With no config file, the agent chooses platforms and uses automatic video selection. |
+| `promote history` | Summaries of numbered campaign directories in the current project, in run order. An incomplete or unreadable manifest appears under `issues`. Use the package checker to validate individual drafts. |
+| `promote media ./demo.mp4` | Video stream codec, dimensions and container metadata for a local file. Requires `ffprobe` on PATH. |
+
+Set defaults in a `.promote.json` file at the project root. Individual campaign requests override these values.
+
+```json
+{
+  "platforms": ["github", "dev"],
+  "video_mode": "existing"
+}
+```
+
+The [GitHub Actions workflow](.github/workflows/release-context.yml) attaches a `promote-release-context` artifact to the workflow run when a GitHub release is published or a maintainer runs the workflow for a tag. Download the JSON and give it to the agent with the project. To use the [composite action](action.yml) from another repository, check out the target project's full Git history and reference this action at its published repository and revision. Its `tag` input names the exact release. Its `path` output points to the resulting JSON on the runner.
+
+The [original brief](promote) includes the remaining roadmap for publishing integrations and engagement analytics. Promote uses the [MIT License](skills/promote/LICENSE).

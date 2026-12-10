@@ -1,0 +1,259 @@
+# **promote.**
+
+**You built it. You shipped it. Now get people to see it.**
+
+An open-source AI agent skill that turns a deployed project or software release into a complete, ready-to-publish launch campaign.
+
+The idea addresses a problem with AI-assisted development: building and deploying software is becoming easier, but getting people to discover, understand and actually use it still takes considerable effort.
+
+I would position **Promote** as the final step in the AI software development lifecycle.
+
+01
+
+**Build**
+
+AI coding agent
+
+02
+
+**Verify**
+
+Testing and code review
+
+03
+
+**Deploy**
+
+Publish the application or package
+
+04
+
+**Promote**
+
+Generate launch video and platform-specific content
+
+Our project
+
+## **1. What makes it different from Brag?**
+
+I've checked the original [Brag repository](https://github.com/latent-spaces/brag?utm_source=chatgpt.com). It already generates short promotional videos, music, animations and share copy using an AI agent and Hyperframes.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+Rather than rebuilding that functionality, Promote should integrate it.
+
+| Feature                    | Brag             | Promote (proposed)             |
+| -------------------------- | ---------------- | ------------------------------ |
+| Understand the project     | Yes              | Yes                            |
+| Generate launch video      | Native           | Through Brag                   |
+| Generate share copy        | Yes              | Yes                            |
+| Platform-specific posts    | Basic share copy | Dedicated content per platform |
+| Find relevant communities  | —                | Yes                            |
+| Verify product claims      | —                | Yes                            |
+| Community rules checking   | —                | Yes                            |
+| Release-specific campaigns | —                | Yes                            |
+| Deployment integration     | —                | Planned                        |
+| Publishing with approval   | —                | Planned                        |
+
+**Brag creates the promotional video. Promote prepares the entire launch campaign.**
+
+## **2. Brag should be completely optional**
+
+Promote should be **asset-aware**. If you've already made a promotional video, recorded a demo, or generated one with another tool, the agent should reuse it rather than generate another one.
+
+**Project ready for promotion**
+
+Repository, deployment, release or existing media
+
+**Is a promotional video available?**
+
+Yes
+
+**Reuse video**
+
+Uploaded, local or provided URL
+
+No
+
+**Optional Brag**
+
+Generate a video or continue text-only
+
+**Understand project and media**
+
+Extract features, benefits, audience and selling points
+
+**Generate promotion package**
+
+Titles, posts, descriptions, hashtags and publishing guidance
+
+It should support four video modes:
+
+| Mode       | Behavior                                                                     |
+| ---------- | ---------------------------------------------------------------------------- |
+| `auto`     | Reuse supplied media first; otherwise try Brag if appropriate and available. |
+| `existing` | Use an attached video, local file or accessible media URL.                   |
+| `generate` | Explicitly request a new promotional video through Brag.                     |
+| `none`     | Produce a text-only campaign.                                                |
+
+The skill should work independently even when Brag isn't installed.
+
+## **3. How developers would use it**
+
+Inside an AI coding agent, the developer could simply enter:
+
+```
+/promote
+```
+
+With an existing local video:
+
+```
+/promote --video ./demo.mp4
+```
+
+Or directly attach a video to the conversation and say:
+
+> Promote this project using the video I attached. Create posts for Reddit, DEV and LinkedIn.
+
+For a specific software release:
+
+```
+/promote --release v1.2.0
+```
+
+No video needed:
+
+```
+/promote --video-mode none
+```
+
+These are agent invocation conventions, not standalone terminal commands yet.
+
+## **4. Supported platforms**
+
+| Platform      | Generated content                                                     |
+| ------------- | --------------------------------------------------------------------- |
+| Reddit        | Title alternatives, post body, relevant subreddits, flair suggestions |
+| DEV Community | Title, description, technical article, tags                           |
+| X / Twitter   | Short announcement, optional thread                                   |
+| LinkedIn      | Professional launch post, engineering highlights                      |
+| Hacker News   | Launch title, maker introduction                                      |
+| Product Hunt  | Tagline, description, maker comment                                   |
+| YouTube       | Video title, description, tags                                        |
+| TikTok        | Caption, hook, hashtags                                               |
+| GitHub        | Release announcement                                                  |
+| Indie Hackers | Product introduction and development story                            |
+
+The important part is that the AI understands **how people communicate on each platform**, rather than generating one generic advertisement and distributing it everywhere.
+
+## **5. Generated output**
+
+**promote-output/**
+
+&#x20;brief.md&#x20;
+
+Product analysis
+
+&#x20;posts/
+
+reddit.md
+
+dev.md
+
+linkedin.md
+
+x.md
+
+producthunt.md
+
+&#x20;demo.mp4&#x20;
+
+Existing media reference
+
+&#x20;distribution.md&#x20;
+
+Posting guidance
+
+&#x20;manifest.json&#x20;
+
+Automation metadata
+
+The original video doesn't need to be duplicated. Promote can reference its existing location.
+
+## **6. Skill or CLI?**
+
+I recommend a **skill-first, CLI-second architecture**.
+
+|                             | Agent skill               | Standalone CLI          |
+| --------------------------- | ------------------------- | ----------------------- |
+| Uses existing AI agent      | Yes                       | Requires integration    |
+| Separate AI API key         | Not inherently            | Potentially             |
+| Understands project context | Yes                       | Requires implementation |
+| Works with Brag             | Through skill composition | Requires adapter        |
+| Deployment automation       | Limited by agent          | Excellent               |
+| Complexity                  | Low                       | Higher                  |
+
+Start with a portable `SKILL.md` for coding agents such as Codex, Claude Code, Cursor and OpenCode. Add a Rust CLI later for deterministic operations like detecting releases, managing campaign history, validating media and integrating with CI/CD.
+
+Brag already supports installation across several coding agents, making it a suitable optional integration.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+## **7. Development roadmap**
+
+**Phase 1 — Promote Skill**
+
+Project understanding, existing video reuse, optional Brag integration, platform-specific content, evidence checking.
+
+Initial skill created
+
+**Phase 2 — Community discovery**
+
+Find relevant communities, analyze posting rules and recommend suitable launch destinations.
+
+**Phase 3 — Promote CLI**
+
+Rust-based CLI, release detection, GitHub Actions integration, campaign history and configuration.
+
+**Phase 4 — Distribution**
+
+Platform integrations, approved publishing, engagement analytics and campaign performance comparisons.
+
+## **8. Initial implementation**
+
+I've created the first version of the actual agent skill.
+
+**Promote — Agent Skill v0.1**
+
+ZIP · Validated skill structure
+
+Package validation passed
+
+Download Promote Skill⁠
+
+It includes `SKILL.md`, optional Brag integration instructions, existing-media handling, platform-specific writing guidelines, and a structured campaign output specification.
+
+The package has passed structural validation, but hasn't yet been tested end-to-end in external coding agents or with Brag. I've also deliberately made publishing require approval rather than automatically posting content.
+
+## **9. Project identity**
+
+# **promote.**
+
+## **Shipping is only half the work.**
+
+The open-source launch skill for AI coding agents.
+
+Build. Ship. Promote.
+
+The long-term vision isn't simply an AI content generator. It's an **agent-native product launch engine** that handles the work between deploying software and getting it into the hands of actual users.
+
+Retry preview

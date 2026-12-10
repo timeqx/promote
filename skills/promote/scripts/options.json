@@ -1,0 +1,9 @@
+{
+  "platforms": ["reddit", "dev", "x", "linkedin", "hackernews", "producthunt", "youtube", "tiktok", "github", "indiehackers"],
+  "video_modes": {
+    "auto": ["existing", "generated", "none"],
+    "existing": ["existing", "unavailable"],
+    "generate": ["generated", "unavailable"],
+    "none": ["none"]
+  }
+}

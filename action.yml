@@ -1,0 +1,23 @@
+name: Promote release context
+description: Resolve a checked-out project's release tag and campaign defaults into a local JSON artifact.
+inputs:
+  tag:
+    description: Exact release tag in the checked-out repository
+    required: true
+outputs:
+  path:
+    description: Absolute path to the release context JSON
+    value: ${{ steps.context.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - id: context
+      shell: bash
+      env:
+        PROMOTE_TAG: ${{ inputs.tag }}
+        PROMOTE_ACTION_DIR: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        context_path="$(mktemp -d "$RUNNER_TEMP/promote.XXXXXXXX")/release-context.json"
+        cargo run --quiet --locked --manifest-path "$PROMOTE_ACTION_DIR/Cargo.toml" -- release "$PROMOTE_TAG" > "$context_path"
+        printf 'path=%s\n' "$context_path" >> "$GITHUB_OUTPUT"

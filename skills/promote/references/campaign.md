@@ -1,0 +1,39 @@
+# Campaign contract · v1
+
+Write UTF-8 files to `promote-output/` in the target project, or in the working directory for a URL-only project. Use a user-specified output location if provided. Reserve a fresh directory before writing. If the default is already occupied, use the next available `promote-output-2/`, `promote-output-3/`, etc. Keep the original media in place.
+
+Each package has `brief.md`, `distribution.md`, `manifest.json`, and one nonempty Markdown file per selected platform under `posts/`. In distribution, identify which draft and media to use, where to post it, what to check, and which destinations to skip. Distinguish a verified platform rule from a writing suggestion.
+
+The following illustrates the exact manifest shape for a text-only campaign. Replace the sample values with actual project evidence.
+
+```json
+{
+  "schema_version": 1,
+  "status": "draft",
+  "project": "Pocket Index",
+  "release": null,
+  "video": {
+    "mode": "none",
+    "outcome": "none",
+    "reference": null,
+    "note": "Text-only campaign requested."
+  },
+  "posts": {
+    "dev": "posts/dev.md",
+    "github": "posts/github.md"
+  }
+}
+```
+
+- `release` is null for a project-wide campaign. Otherwise use an object with a nonempty `label` and `source`, such as a verified tag and its commit hash, or the URL/section of the supplied release notes.
+- `video.mode` is the requested mode. The outcome for `none` is `none`. For `auto`, use `existing`, `generated`, or `none`. For `existing`, use `existing` or `unavailable`. For `generate`, use `generated` or `unavailable`.
+- For existing or generated videos, `reference` is a nonempty media URL, local path relative to the campaign directory, or an attachment/private-input label. Otherwise it is null. In `note`, describe what was verified, or the reason the campaign has no video.
+- `posts` maps each selected canonical platform ID to `posts/<id>.md`, relative to the campaign directory. Its keys are the complete platform selection. All campaigns produced by this skill have `status` set to `draft`.
+
+From any working directory, run the script from the **installed skill folder**, passing the actual output directory. Quote both paths if needed.
+
+```sh
+python "<skill-folder>/scripts/check_campaign.py" "<campaign-directory>"
+```
+
+The checker validates package structure, manifest fields, mode/outcome consistency, and the files listed under `posts/`. The agent reviews claim accuracy, the media itself, copy quality and destination rules.
