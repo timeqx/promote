@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -123,6 +124,29 @@ class DevDistributionTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "counts"):
             dev.measure(second, self.request)
         self.assertEqual(dev.status(second)["latest"]["comments"], 1)
+
+    def test_v02_receipt_and_samples_survive_upgrade(self):
+        plan = dev.preview(self.campaign, "maker")
+        receipt = {"id": 27, "url": self.remote["url"], "account": "maker",
+                   "published_at": self.remote["published_at"]}
+        db = sqlite3.connect(self.campaign / "dev-distribution.sqlite3")
+        try:
+            db.executescript("""
+                CREATE TABLE publication (slot INTEGER PRIMARY KEY CHECK (slot = 1), approval TEXT NOT NULL,
+                    account TEXT NOT NULL, article TEXT NOT NULL, attempt TEXT NOT NULL, receipt TEXT);
+                CREATE TABLE samples (id INTEGER PRIMARY KEY, observed_at TEXT NOT NULL,
+                    reactions INTEGER NOT NULL, comments INTEGER NOT NULL);
+            """)
+            db.execute("INSERT INTO publication VALUES (1, ?, ?, ?, ?, ?)",
+                       (plan["approval"], "maker", json.dumps(plan["article"]), "original", json.dumps(receipt)))
+            db.execute("INSERT INTO samples VALUES (1, ?, 5, 2)", (self.remote["published_at"],))
+            db.commit()
+        finally:
+            db.close()
+        self.assertEqual(dev.status(self.campaign)["latest"]["reactions"], 5)
+        self.assertEqual(self.publish(), receipt)
+        self.assertFalse(self.calls)
+        self.assertEqual(dev.measure(self.campaign, self.request)["comments"], 3)
 
     def uncertain_request(self, path, **kwargs):
         if path == "articles":

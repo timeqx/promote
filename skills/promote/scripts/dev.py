@@ -2,8 +2,6 @@
 
 import argparse
 from contextlib import closing
-from datetime import datetime, timezone
-import hashlib
 import http.client
 import json
 import os
@@ -11,12 +9,16 @@ from pathlib import Path
 import re
 import sqlite3
 import sys
-import uuid
 
-from check_campaign import check_campaign, check_dev_review, read_output
+from check_campaign import check_campaign, check_review, read_output
+from distribution import CampaignStore, clear_pending, prior_receipt, recorded, reserve, save_receipt, with_approval
 
-
-DB_NAME = "dev-distribution.sqlite3"
+store = CampaignStore("DEV", ("reactions", "comments"))
+DB_NAME = store.filename
+database = store.open
+confirm_absent = store.confirm_absent
+status = store.status
+compare = store.compare
 
 
 class ApiError(ValueError):
@@ -68,42 +70,11 @@ def preview(root, account):
     if not re.fullmatch(r"[a-z0-9_-]+", account):
         raise ValueError("Enter the DEV username for the destination account")
     review = manifest.get("dev_review", {"status": "unverified", "note": "No DEV rules review recorded."})
-    check_dev_review(review)
+    check_review(review, "dev")
     plan = {"destination": "https://dev.to", "account": account, "timing": "now", "rules_review": review,
             "article": {"title": title, "description": description, "tags": ", ".join(tag_list),
                         "body_markdown": body, "published": True}}
-    encoded = json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()
-    return {**plan, "approval": hashlib.sha256(encoded).hexdigest()}
-
-
-def database(root, *, create=False, readonly=False):
-    path = root / DB_NAME
-    if path.is_symlink():
-        raise ValueError("Expected the campaign's own distribution database")
-    mode = "ro" if readonly else ("rwc" if create else "rw")
-    if not create and not path.is_file():
-        raise ValueError("No DEV publication has been recorded for this campaign")
-    db = sqlite3.connect(path.as_uri() + "?mode=" + mode, uri=True)
-    db.row_factory = sqlite3.Row
-    if create:
-        db.executescript("""
-            CREATE TABLE IF NOT EXISTS publication (
-                slot INTEGER PRIMARY KEY CHECK (slot = 1), approval TEXT NOT NULL,
-                account TEXT NOT NULL, article TEXT NOT NULL, attempt TEXT NOT NULL, receipt TEXT
-            );
-            CREATE TABLE IF NOT EXISTS samples (
-                id INTEGER PRIMARY KEY, observed_at TEXT NOT NULL,
-                reactions INTEGER NOT NULL, comments INTEGER NOT NULL
-            );
-        """)
-    return db
-
-
-def recorded(db):
-    row = db.execute("SELECT * FROM publication WHERE slot = 1").fetchone()
-    if row is None:
-        raise ValueError("No DEV publication attempt is recorded")
-    return row
+    return with_approval(plan)
 
 
 def receipt_for(remote, account, expected_id=None):
@@ -120,15 +91,6 @@ def receipt_for(remote, account, expected_id=None):
     return {"id": article_id, "url": url, "account": account, "published_at": remote["published_at"]}
 
 
-def save_receipt(db, attempt, receipt):
-    updated = db.execute("UPDATE publication SET receipt = ? WHERE attempt = ? AND receipt IS NULL",
-                         (json.dumps(receipt), attempt))
-    if updated.rowcount != 1:
-        raise ValueError("Publication changed during reconciliation. Check status.")
-    db.commit()
-    return receipt
-
-
 def publish(root, account, approval, request=api):
     plan = preview(root, account)
     if approval != plan["approval"]:
@@ -137,37 +99,22 @@ def publish(root, account, approval, request=api):
         raise ValueError(f"DEV rules review is {plan['rules_review']['status']}: {plan['rules_review']['note']}")
     account = plan["account"]
     with closing(database(root, create=True)) as db:
-        prior = db.execute("SELECT * FROM publication WHERE slot = 1").fetchone()
+        prior = prior_receipt(db, approval)
         if prior:
-            if prior["approval"] == approval and prior["receipt"]:
-                return json.loads(prior["receipt"])
-            raise ValueError("Campaign already has a DEV attempt. Inspect status before continuing.")
+            return prior
         key = os.environ.get("DEV_API_KEY")
         if not key or not key.isascii() or not key.isprintable() or key != key.strip():
             raise ValueError("Set a valid DEV_API_KEY for the approved account")
         identity = request("users/me", key=key)
         if not isinstance(identity.get("username"), str) or identity["username"].lower() != account:
             raise ValueError("DEV_API_KEY belongs to a different account")
-        # Commit before sending. A lost connection or process must never replay the POST.
-        attempt = uuid.uuid4().hex
-        try:
-            with db:
-                db.execute("INSERT INTO publication VALUES (1, ?, ?, ?, ?, NULL)",
-                           (approval, account, json.dumps(plan["article"]), attempt))
-        except sqlite3.IntegrityError as error:
-            raise ValueError("Another DEV attempt exists. Inspect status.") from error
-        # Serialize recovery with the in-flight POST, including the gap after reservation.
-        db.execute("BEGIN IMMEDIATE")
-        row = recorded(db)
-        if row["attempt"] != attempt or row["receipt"]:
-            raise ValueError("Attempt already resolved. Check status.")
+        attempt = reserve(db, approval, account, plan["article"])
         try:
             remote = request("articles", key=key, article=plan["article"])
             return save_receipt(db, attempt, receipt_for(remote, account))
         except ApiError as error:
             if error.status in (400, 401, 403, 404, 422, 429):
-                with db:
-                    db.execute("DELETE FROM publication WHERE slot = 1 AND receipt IS NULL")
+                clear_pending(db, attempt)
                 raise
             raise ValueError(f"{error}. Outcome uncertain. Check DEV and reconcile the article ID.") from error
         except (ValueError, OSError, http.client.HTTPException, sqlite3.Error) as error:
@@ -194,33 +141,6 @@ def reconcile(root, article_id, request=api):
         return save_receipt(db, row["attempt"], receipt)
 
 
-def confirm_absent(root, attempt):
-    with closing(database(root)) as db, db:
-        deleted = db.execute("DELETE FROM publication WHERE attempt = ? AND receipt IS NULL", (attempt,))
-        if deleted.rowcount != 1:
-            raise ValueError("No matching pending attempt. Inspect status.")
-    return {"status": "draft", "action": "Preview again and obtain approval before publishing."}
-
-
-def latest(db):
-    row = db.execute("SELECT observed_at, reactions, comments FROM samples ORDER BY id DESC LIMIT 1").fetchone()
-    return dict(row) if row else None
-
-
-def status(root):
-    draft = {"campaign": str(root), "status": "draft", "receipt": None, "latest": None}
-    if not (root / DB_NAME).exists():
-        check_campaign(root)
-        return draft
-    with closing(database(root, readonly=True)) as db:
-        row = db.execute("SELECT * FROM publication WHERE slot = 1").fetchone()
-        if row is None:
-            return draft
-        receipt = json.loads(row["receipt"]) if row["receipt"] else None
-        return {"campaign": str(root), "account": row["account"], "status": "published" if receipt else "pending",
-                "attempt": row["attempt"], "receipt": receipt, "latest": latest(db)}
-
-
 def measure(root, request=api):
     with closing(database(root)) as db:
         row = recorded(db)
@@ -229,24 +149,8 @@ def measure(root, request=api):
         receipt = json.loads(row["receipt"])
         remote = request(f"articles/{receipt['id']}")
         receipt_for(remote, row["account"], receipt["id"])
-        reactions, comments = remote.get("public_reactions_count"), remote.get("comments_count")
-        if any(type(count) is not int or count < 0 for count in (reactions, comments)):
-            raise ValueError("DEV did not return both engagement counts")
-        now = datetime.now(timezone.utc).isoformat()
-        with db:
-            db.execute("INSERT INTO samples (observed_at, reactions, comments) VALUES (?, ?, ?)",
-                       (now, reactions, comments))
-        return {"observed_at": now, "reactions": reactions, "comments": comments}
-
-
-def compare(first, second):
-    left, right = status(first), status(second)
-    if not left["latest"] or not right["latest"]:
-        raise ValueError("Run metrics on both campaigns before comparing")
-    if left["receipt"]["id"] == right["receipt"]["id"]:
-        raise ValueError("Choose two different published articles")
-    delta = {k: right["latest"][k] - left["latest"][k] for k in ("reactions", "comments")}
-    return {"first": left, "second": right, "second_minus_first": delta}
+        return store.sample(db, {"reactions": remote.get("public_reactions_count"),
+                                 "comments": remote.get("comments_count")})
 
 
 def main():

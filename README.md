@@ -75,4 +75,28 @@ python scripts/dev.py compare ../promote-output ../promote-output-2
 
 Publishing reads the personal account's `DEV_API_KEY` from the environment. Preview and comparison work offline. Metrics use the published article's public reaction and comment counts. Keep the campaign's `dev-distribution.sqlite3` beside its manifest so future runs can find the receipt, recover interrupted attempts, and compare observations. [Distribution and recovery guide](skills/promote/references/dev-distribution.md)
 
-DEV Community is the first publishing integration in [Phase 4 of the roadmap](promote). The other nine channels produce manual posting packages. Promote uses the [MIT License](skills/promote/LICENSE).
+## Publish or track a GitHub release
+
+Ask the agent to preview the release notes for a specific repository and tag. The offline preview binds the full notes, author, repository, tagged commit and release type to the approval. Publishing checks the remote tag and requires an eligible repository review and a user token in `GITHUB_TOKEN`.
+
+```sh
+python scripts/github_release.py preview ../promote-output --repo OWNER/REPO --account LOGIN
+python scripts/github_release.py publish ../promote-output --repo OWNER/REPO --account LOGIN --approve REVIEWED_DIGEST
+python scripts/github_release.py metrics ../promote-output
+```
+
+If matching notes are already published, use `track` with the same repository and the release author's login. Tracking performs only reads on GitHub. The campaign retains the receipt and samples for offline comparison of release reactions and asset downloads. [GitHub distribution and recovery guide](skills/promote/references/github-distribution.md)
+
+## Hand off and track a Hacker News launch
+
+Ask Promote to check whether your project fits HN or Show HN and prepare private maker notes. You write and submit the story yourself. Once it is public, give Promote the item link, your exact HN username and the original source URL. For a text-only story, give it your exact title. It verifies the public story and can record its score and comment count without credentials. [HN guidelines](https://news.ycombinator.com/newsguidelines.html)
+
+```sh
+python scripts/hackernews.py handoff ../promote-output
+python scripts/hackernews.py track ../promote-output ITEM_ID --account USERNAME --source-url "https://example.org/project"
+python scripts/hackernews.py metrics ../promote-output
+```
+
+The handoff and saved campaign comparisons work offline. The tracking and metrics commands use the public HN API. [Hacker News workflow](skills/promote/references/hackernews.md)
+
+DEV Community and GitHub Releases support approved publication. Hacker News supports manual submission and verified tracking. The other seven channels produce manual posting packages. [Phase 4 roadmap](promote) · [MIT License](skills/promote/LICENSE)

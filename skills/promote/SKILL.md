@@ -1,9 +1,9 @@
 ---
 name: promote
-description: Turn a shipped project, deployment, or software release into a launch campaign. Use for platform-specific drafts, community discovery, approved DEV Community publication, or comparing DEV campaign engagement. Reuse a supplied demo or optionally compose with Brag for video.
+description: Turn a shipped project or release into a launch campaign. Use for platform-specific drafts, community discovery, approved DEV and GitHub publication, manual Hacker News handoff, and engagement tracking. Reuse a supplied demo or optionally compose with Brag for video.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.4.0"
 ---
 
 # Promote
@@ -44,7 +44,7 @@ When the CLI and ffprobe are available, `promote media FILE` checks for a local 
 ## Write the campaign
 
 1. Write `brief.md` with the product, audience, launch angle, evidence for each claim, public call to action if available, and any gaps relevant to review. Keep private implementation evidence here rather than embedding it in public copy.
-2. Read [the platform guide](references/platforms.md). Write a distinct draft for each selected platform. Match the reader's reason for visiting that platform. Use only verified public links in pasteable copy. Keep alternatives, flair, attachment instructions and editorial notes visibly separate from the pasteable text. If a requested video channel has no video, deliver its copy and mark the asset dependency in distribution.
+2. Read [the platform guide](references/platforms.md). Write a distinct draft for each selected platform that accepts generated text. For Hacker News, write a private maker brief with project evidence and applicable rules. The maker authors and submits all HN copy personally. Match the reader's reason for visiting each platform. Use only verified public links in pasteable copy. Keep alternatives, flair, attachment instructions and editorial notes visibly separate from the pasteable text. If a requested video channel has no video, deliver its copy and mark the asset dependency in distribution.
 3. Discover destinations by searching for the audience's actual task, technology, or problem. Read the candidate's own current rules, sidebar, posting guide or designated thread before recommending it. Record the destination, audience fit, direct rules link, date checked, relevant restrictions and action in `distribution.md`. Check self-promotion, AI-assisted content, affiliation, flair, links, timing, and recurring threads where applicable. Mark each candidate **eligible**, **conditional** (give the condition), **excluded**, or **unverified**. A search snippet or another maker's successful post is insufficient to clear a destination. With limited web access, give the user a specific manual check for each plausible candidate. Recommend only destinations whose rules and audience fit the actual draft.
 4. Write `manifest.json` last using [the campaign contract](references/campaign.md). Use a fresh output directory for a new run. For an explicitly requested revision, inspect the existing campaign first and keep the manifest entries for any drafts the user is retaining.
 5. Run the bundled checker, or verify the same contract with the host if Python is unavailable. Read the pasteable sections against the evidence and any destination rules you could verify. Leave outstanding rule checks visible in distribution. Return the campaign directory, selected platforms, media outcome, and any concrete action needed before posting.
@@ -52,3 +52,7 @@ When the CLI and ffprobe are available, `promote media FILE` checks for a local 
 Campaign generation ends with local drafts. Publishing or scheduling requires the user's explicit approval of the final content, destination/account, and timing for that action. A draft or manifest never grants that approval.
 
 When asked to publish a DEV article or measure an earlier publication, follow [DEV distribution](references/dev-distribution.md). Show the exact preview before requesting approval. Metrics, comparisons and publication recovery have separate commands.
+
+For GitHub release publication, read [GitHub distribution](references/github-distribution.md). Resolve the intended repository, author and tagged commit. Show the complete preview and obtain approval before publishing. Use read-only tracking when matching notes are already published.
+
+For a Hacker News launch, follow [Hacker News handoff and tracking](references/hackernews.md). After the maker submits a story, its public ID, author and expected source can be used to record engagement.
