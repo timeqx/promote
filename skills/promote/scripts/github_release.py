@@ -11,7 +11,7 @@ import sqlite3
 from urllib.parse import quote
 
 from check_campaign import check_campaign, read_output
-from distribution import CampaignStore, clear_pending, prior_receipt, record_existing, recorded, reserve, save_receipt, with_approval
+from distribution import CampaignStore, clear_pending, prior_receipt, record_existing, recorded, require_recent_review, reserve, save_receipt, with_approval
 
 
 store = CampaignStore("GitHub", ("reactions", "asset_downloads"))
@@ -142,6 +142,7 @@ def publish(root, repository, account, approval, prerelease=False, request=api):
         prior = prior_receipt(db, approval)
         if prior:
             return prior
+        require_recent_review(plan["rules_review"])
         token = token_for(required=True)
         identity = request("/user", token=token)
         if (not isinstance(identity, dict) or not isinstance(identity.get("login"), str)

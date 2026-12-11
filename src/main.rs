@@ -18,6 +18,7 @@ Run from the project being promoted. Commands write JSON to stdout.
   promote config          Show effective .promote.json defaults
   promote history         List numbered campaign directories and report incomplete runs
   promote media FILE      Inspect a local video stream using ffprobe
+  promote --version       Print the installed CLI version
 ";
 
 #[derive(Deserialize, Serialize)]
@@ -206,6 +207,10 @@ fn run() -> Result<()> {
     let value = match args.as_slice() {
         [] | ["--help"] | ["-h"] | ["help"] => {
             print!("{HELP}");
+            return Ok(());
+        }
+        ["--version"] | ["-V"] => {
+            println!("promote {}", env!("CARGO_PKG_VERSION"));
             return Ok(());
         }
         ["config"] => serde_json::to_value(config()?)?,

@@ -4,7 +4,7 @@ Use the IDs below for filenames and manifest keys. Follow the requested selectio
 
 | ID | Deliverable | Editorial direction |
 | --- | --- | --- |
-| `reddit` | Two title options, a body, candidate subreddits and flair guidance | Lead with the subreddit member's problem and what the maker learned. Disclose affiliation. Tailor the body to the best eligible community. Put subreddit rules and flair outside the pasteable body. If only a recurring thread permits promotion, prepare a comment for that thread. |
+| `reddit` | Community-specific posts or thread comments, indexed in `posts/reddit.md` | Disclose affiliation. For a maker community, ask about the workflow. For a technical community, discuss a concrete implementation choice. Use the member's actual problem and the community's rules to choose the angle. If only a recurring thread permits promotion, draft a comment for that thread. Keep flair and review notes outside the copy. |
 | `dev` | Title, short description, technical article, relevant tags | Write four sections headed `# Title`, `# Description`, `# Tags` and `# Article`, in order. Give tags as a comma-separated line. Teach one reproducible implementation detail and verify commands against the source. Everything after the Article heading is public copy. Put editorial notes in distribution.md. |
 | `x` | Standalone short announcement and, if useful, a thread | Fit the intended account's ordinary post limit. Give the first post a complete thought. Use a thread only when each reply adds a demonstration or technical detail. |
 | `linkedin` | Professional launch post with engineering highlights | Explain who encountered the problem, one concrete design decision, and how the reader can try it. Attribute results and avoid invented business metrics. |

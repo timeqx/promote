@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -81,6 +82,10 @@ def check_campaign(directory):
 
     read_output(root, "brief.md")
     read_output(root, "distribution.md")
+    if "strategy" in manifest:
+        if manifest["strategy"] != "strategy.md":
+            raise ValueError("Expected strategy.md for the launch strategy")
+        read_output(root, "strategy.md")
     posts = manifest.get("posts")
     if not isinstance(posts, dict) or not posts:
         raise ValueError("Expected at least one platform in posts")
@@ -94,8 +99,31 @@ def check_campaign(directory):
         if platform not in OPTIONS["platforms"] or filename != f"posts/{platform}.md":
             raise ValueError(f"Invalid platform or draft path: {platform!r}, {filename!r}")
         read_output(root, filename)
-    for path in (root / "posts").glob("*.md"):
-        if path.relative_to(root).as_posix() not in posts.values():
+    registered = set(posts.values())
+    if "reddit_drafts" in manifest:
+        drafts = manifest["reddit_drafts"]
+        if "reddit" not in posts or not isinstance(drafts, dict) or not drafts:
+            raise ValueError("reddit_drafts requires a Reddit index and community entries")
+        bodies = set()
+        for name, review in drafts.items():
+            if not re.fullmatch(r"[a-z0-9_]{2,21}", name):
+                raise ValueError(f"Invalid subreddit name: {name}")
+            check_review(review, "reddit")
+            filename = f"posts/reddit/{name}.md"
+            if review.get("path") != filename or review["status"] == "excluded":
+                raise ValueError(f"Invalid draft for r/{name}")
+            if review["status"] != "unverified":
+                source = urlsplit(review["source"])
+                if (source.netloc not in ("www.reddit.com", "old.reddit.com", "reddit.com")
+                        or not source.path.lower().startswith((f"/r/{name}/", f"/mod/{name}/"))):
+                    raise ValueError(f"Expected a review source for r/{name}")
+            body = " ".join(read_output(root, filename).casefold().split())
+            if body in bodies:
+                raise ValueError("Each subreddit needs its own draft")
+            bodies.add(body)
+            registered.add(filename)
+    for path in (root / "posts").rglob("*.md"):
+        if path.relative_to(root).as_posix() not in registered:
             raise ValueError(f"Draft missing from manifest: {path.name}")
     return len(posts)
 

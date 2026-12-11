@@ -1,5 +1,6 @@
 import io
 import json
+from datetime import datetime, timezone
 import os
 from pathlib import Path
 import subprocess
@@ -32,7 +33,7 @@ class GitHubReleaseTest(unittest.TestCase):
                          "video": {"mode": "none", "outcome": "none", "reference": None, "note": "Text"},
                          "github_review": {"status": "eligible", "repository": "Org/Tool", "note": "Maintainer release.",
                                            "source": "https://github.com/org/tool/blob/main/RELEASING.md",
-                                           "checked_on": "2026-12-11"}}
+                                           "checked_on": datetime.now(timezone.utc).date().isoformat()}}
         self.campaign = self.make_campaign("A")
         self.remote = {"id": 27, "url": "https://api.github.com/repos/Org/Tool/releases/27",
                        "author": {"login": "Maker"}, "published_at": "2026-12-11T00:00:00Z", "draft": False,
@@ -127,6 +128,13 @@ class GitHubReleaseTest(unittest.TestCase):
                 self.publish(request)
             self.assertEqual(gh.store.status(self.campaign)["status"], "draft")
         self.assertFalse(any(payload for _, payload in self.calls))
+
+    def test_expired_review_stops_before_remote_lookup(self):
+        self.manifest["github_review"]["checked_on"] = "2000-01-01"
+        (self.campaign / "manifest.json").write_text(json.dumps(self.manifest))
+        with self.assertRaisesRegex(ValueError, "30 days"):
+            self.publish()
+        self.assertFalse(self.calls)
 
     def test_existing_release_can_only_be_tracked_with_matching_notes(self):
         self.exists = True

@@ -1,5 +1,7 @@
 name: Prepare Promote release context
 on:
+  push:
+    tags: ['v*']
   release:
     types: [published]
   workflow_dispatch:
@@ -8,6 +10,10 @@ on:
         description: Exact release tag
         required: true
         type: string
+      generate:
+        description: Generate a text campaign using OPENAI_API_KEY
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,6 +21,7 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,9 +30,17 @@ jobs:
       - uses: ./
         id: promote
         with:
-          tag: ${{ inputs.tag || github.event.release.tag_name }}
+          tag: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+          generate: ${{ inputs.generate || false }}
+          openai-api-key: ${{ inputs.generate && secrets.OPENAI_API_KEY || '' }}
       - uses: actions/upload-artifact@v4
         with:
           name: promote-release-context
           path: ${{ steps.promote.outputs.path }}
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: inputs.generate
+        with:
+          name: promote-campaign
+          path: ${{ steps.promote.outputs.campaign-path }}
           if-no-files-found: error

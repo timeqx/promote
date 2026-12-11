@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import io
 import json
+from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
 import sqlite3
@@ -41,7 +42,7 @@ class DevDistributionTest(unittest.TestCase):
                     "video": {"mode": "none", "outcome": "none", "reference": None, "note": "Text only"},
                     "posts": {"dev": "posts/dev.md"},
                     "dev_review": {"status": "eligible", "source": "https://dev.to/guidelines-for-ai-assisted-articles-on-dev/",
-                                   "checked_on": "2026-12-10", "note": "Technical tutorial with author disclosure."}}
+                                   "checked_on": datetime.now(timezone.utc).date().isoformat(), "note": "Technical tutorial with author disclosure."}}
         (root / "manifest.json").write_text(json.dumps(manifest))
         (root / "posts/dev.md").write_text("# Title\n\nSorting notes\n\n# Description\n\nTutorial\n\n"
                                          "# Tags\n\npython, tutorial\n\n# Article\n\nA worked example. AI assisted.\n")
@@ -85,6 +86,22 @@ class DevDistributionTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "rules review"):
                     self.publish()
         self.assertEqual(self.calls, [])
+
+    def test_review_age_at_publication_and_receipt_replay(self):
+        file = self.campaign / "manifest.json"
+        manifest = json.loads(file.read_text())
+        today = datetime.now(timezone.utc).date()
+        for age in (31, -1, 30):
+            manifest["dev_review"]["checked_on"] = (today - timedelta(days=age)).isoformat()
+            file.write_text(json.dumps(manifest))
+            if age == 30:
+                receipt = self.publish()
+            else:
+                with self.assertRaisesRegex(ValueError, "30 days"):
+                    self.publish()
+                self.assertFalse(self.calls)
+        with patch("dev.require_recent_review", side_effect=AssertionError("rechecked a receipt")):
+            self.assertEqual(self.publish(), receipt)
 
     def test_incomplete_review_or_front_matter_cannot_be_approved(self):
         file = self.campaign / "manifest.json"

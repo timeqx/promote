@@ -35,6 +35,20 @@ The following illustrates the exact manifest shape for a text-only campaign. Rep
 
 From any working directory, run the script from the **installed skill folder**, passing the actual output directory. Quote both paths if needed.
 
+New campaigns include `"strategy": "strategy.md"`. Older v1 packages can omit it. For Reddit, keep `posts/reddit.md` as the index and add a `reddit_drafts` object keyed by lowercase subreddit name (without `r/`). Each entry has `path`, `status`, and `note`. Use `posts/reddit/<name>.md`. Eligible and conditional reviews also require a direct community rules or designated-thread URL in `source` and the ISO date in `checked_on`. Omit excluded drafts and document the decision in distribution. Example entry:
+
+```json
+"reddit_drafts": {
+  "sideproject": {
+    "path": "posts/reddit/sideproject.md",
+    "status": "unverified",
+    "note": "Hold until the maker confirms current rules and the correct flair."
+  }
+}
+```
+
+For new DEV and GitHub publications, review dates must be today or within the previous 30 UTC calendar days. When renewing a review, check the live rules, revise the draft if necessary, and preview again for a new approval.
+
 ```sh
 python "<skill-folder>/scripts/check_campaign.py" "<campaign-directory>"
 ```

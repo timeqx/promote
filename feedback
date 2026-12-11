@@ -1,0 +1,266 @@
+I checked the latest `main` branch of [timeqx/promote](https://github.com/timeqx/promote?utm_source=chatgpt.com), at commit [`af4d741`](https://github.com/timeqx/promote/commit/af4d74163fdcd20e9688bd34fe0ced3cc2d9d303?utm_source=chatgpt.com).
+
+**Promote has evolved considerably beyond our original idea.** It is now a combination of an AI agent skill, a Rust CLI, a GitHub Actions integration, and a small publication and analytics system.
+
+# **v0.4.0**
+
+Skill version
+
+# **10**
+
+Supported channels
+
+# **2**
+
+Direct publishing integrations
+
+&#x20;Public repository and MIT license
+
+&#x20;Optional Brag integration
+
+&#x20;Rust CLI implemented
+
+&#x20;Automated test files included
+
+## **1. What you have implemented**
+
+| Feature                                | Current repository          |
+| -------------------------------------- | --------------------------- |
+| Project and release analysis           | Implemented in skill        |
+| Existing video reuse                   | Supported                   |
+| Video generation through Brag          | Optional integration        |
+| Text-only promotion                    | Supported                   |
+| Platform-specific content              | Supported                   |
+| Community discovery and rules checking | Agent-driven                |
+| Evidence-backed product claims         | Required by skill           |
+| Campaign history                       | Implemented                 |
+| Project configuration                  | Implemented                 |
+| Media validation                       | Implemented via ffprobe     |
+| GitHub Actions release context         | Implemented                 |
+| Approved publication                   | DEV and GitHub              |
+| Engagement tracking                    | DEV, GitHub and Hacker News |
+
+Sources: [README](https://github.com/timeqx/promote/blob/main/README.md?utm_source=chatgpt.com), [SKILL.md](https://github.com/timeqx/promote/blob/main/skills/promote/SKILL.md?utm_source=chatgpt.com), [Rust implementation](https://github.com/timeqx/promote/blob/main/src/main.rs?utm_source=chatgpt.com).
+
+## **2. The strongest parts of the implementation**
+
+**Existing video handling is correctly designed.** The skill prioritizes uploaded videos, local files and accessible URLs. Brag is not required, and failed video generation does not prevent the text campaign from being completed.
+
+The publication system is also more sophisticated than I expected. You have implemented:
+
+- SHA-256 approval fingerprints tied to the reviewed content and destination.
+- Account identity verification before publication.
+- SQLite publication receipts and engagement history.
+- Duplicate publication protection.
+- Recovery when an external API request has an uncertain outcome.
+- Git tag and commit verification before publishing release notes.
+
+These are meaningful engineering features, not just AI prompt instructions.
+
+Sources: [Distribution engine](https://github.com/timeqx/promote/blob/main/skills/promote/scripts/distribution.py?utm_source=chatgpt.com), [DEV integration](https://github.com/timeqx/promote/blob/main/skills/promote/scripts/dev.py?utm_source=chatgpt.com), [GitHub integration](https://github.com/timeqx/promote/blob/main/skills/promote/scripts/github_release.py?utm_source=chatgpt.com).
+
+## **3. Actual platform capabilities**
+
+| Platform      | Content preparation | Publishing | Analytics |
+| ------------- | ------------------- | ---------- | --------- |
+| Reddit        | Yes                 | Manual     | No        |
+| DEV           | Yes                 | API        | Yes       |
+| GitHub        | Yes                 | API        | Yes       |
+| Hacker News   | Private maker brief | Manual     | Yes       |
+| LinkedIn      | Yes                 | Manual     | No        |
+| X             | Yes                 | Manual     | No        |
+| Product Hunt  | Yes                 | Manual     | No        |
+| YouTube       | Yes                 | Manual     | No        |
+| TikTok        | Yes                 | Manual     | No        |
+| Indie Hackers | Yes                 | Manual     | No        |
+
+I would keep manual publication for platforms where community rules or API restrictions make automation inappropriate. Promote doesn't need to become an automated social media posting bot.
+
+## **4. What is still lacking?**
+
+**Easy installation**
+
+High priority
+
+Users currently need to download the ZIP, copy the skill directory or compile the Rust CLI. Provide a simple installation workflow and official versioned releases. The Rust package currently has `publish = false`.
+
+**Continuous integration and end-to-end testing**
+
+High priority
+
+I found 36 test methods across five test files, but no recorded GitHub Actions runs. Add automated tests on Windows, macOS and Linux, plus actual campaign-generation evaluations across supported agents.
+
+**Real campaign examples**
+
+High priority
+
+Show a complete generated campaign in the repository. Use a real open-source project to demonstrate how the same release becomes different content for Reddit, DEV and LinkedIn.
+
+**Community-specific drafts**
+
+High priority
+
+Reddit currently targets the best eligible community. Generate separate drafts for multiple relevant subreddits when their audiences and rules differ, rather than reusing one generic post.
+
+**Rules review freshness**
+
+Medium priority
+
+The checker validates the review date's format, but the publishers do not enforce its freshness. Require renewed review before publishing an outdated campaign.
+
+**Complete deployment-to-campaign automation**
+
+Medium priority
+
+The current GitHub Action produces release-context JSON. An agent must still consume it to generate a campaign. Add an optional agent-runner integration to complete that workflow.
+
+**Unified campaign dashboard**
+
+Future enhancement
+
+Combine publication status, engagement, traffic, release downloads and campaign history into one report instead of separate provider commands.
+
+## **5. What I would add to make Promote stand out**
+
+### **Intelligent launch strategy**
+
+Instead of immediately generating ten posts, Promote should determine where the project is most likely to find its intended users and explain why.
+
+For example, using your Blindspot project:
+
+ILLUSTRATIVE OUTPUT — NOT LIVE RESEARCH
+
+## **Blindspot — Launch strategy**
+
+Developer tooling · Mutation testing · Open source
+
+**DEV Community**
+
+96/100
+
+Technical tutorial and reproducible demonstration
+
+**Reddit**
+
+94/100
+
+Discussion about AI-generated tests and testing weaknesses
+
+**Hacker News**
+
+87/100
+
+Human-written Show HN submission
+
+**LinkedIn**
+
+78/100
+
+Software quality and engineering portfolio
+
+**TikTok**
+
+40/100
+
+More suitable if a compelling visual demonstration exists
+
+The scores should ultimately have transparent criteria based on audience relevance, community eligibility, content suitability and available assets—not arbitrary AI predictions of virality.
+
+This would make Promote a **launch strategist**, rather than simply a promotional content generator.
+
+### **Campaign lifecycle**
+
+01
+
+**Discover**
+
+Understand the project, audience and market.
+
+02
+
+**Prepare**
+
+Reuse existing media or optionally invoke Brag.
+
+03
+
+**Create**
+
+Generate platform-specific content.
+
+04
+
+**Validate**
+
+Check claims, rules, links and media.
+
+05
+
+**Distribute**
+
+Publish with approval or hand off manually.
+
+06
+
+**Measure**
+
+Collect engagement and campaign results.
+
+07
+
+**Improve**
+
+Use previous campaign results to improve future launches.
+
+Stages 1–6 have at least partial implementation. Stage 7 is proposed.
+
+## **6. My assessment**
+
+Subjective project assessment
+
+Usefulness
+
+9.0
+
+Concept originality
+
+8.0
+
+Software architecture
+
+8.5
+
+Engineering depth
+
+8.5
+
+Developer experience
+
+7.0
+
+Release readiness
+
+6.5
+
+Portfolio potential
+
+9.0
+
+## **7. Is it ready to release?**
+
+**Yes, as an early-access open-source agent skill.** I would not call it production-validated yet.
+
+Before announcing it widely, I would prioritize a few things:
+
+1. Publish an official GitHub release.
+2. Set up automated CI testing.
+3. Use Promote to generate its own launch campaign.
+4. Include that campaign and a demo in the README.
+5. Move the original planning document named `promote` into `docs/roadmap.md` and update its outdated sections.
+6. Add the MIT license at the repository root.
+
+My review was based on the actual repository source code and test definitions, not just the README. However, I have not executed the tests, rendered a video through Brag or performed live API publication. There are also no published GitHub releases or recorded workflow runs in the repository at the time of inspection.
+
+I wouldn't add more social media integrations immediately. The strongest next step is proving that Promote consistently produces useful, accurate, non-generic launch campaigns.
+
+**Build. Ship. Promote.** That positioning is simple, memorable and fits the project well.

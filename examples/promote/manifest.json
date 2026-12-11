@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "project": "Promote",
+  "release": {
+    "label": "0.4.0",
+    "source": "timeqx/promote at af4d74163fdcd20e9688bd34fe0ced3cc2d9d303, skills/promote/SKILL.md metadata.version and the checked-in promote-skill.zip",
+    "commit": "af4d74163fdcd20e9688bd34fe0ced3cc2d9d303"
+  },
+  "video": {
+    "mode": "none",
+    "outcome": "none",
+    "reference": null,
+    "note": "The maker requested a text-only campaign."
+  },
+  "strategy": "strategy.md",
+  "posts": {
+    "reddit": "posts/reddit.md",
+    "dev": "posts/dev.md",
+    "linkedin": "posts/linkedin.md"
+  },
+  "reddit_drafts": {
+    "agentskills": {
+      "path": "posts/reddit/agentskills.md",
+      "status": "eligible",
+      "note": "Use the pinned skills thread with the version, source, steps, costs, failure case and affiliation included in this comment.",
+      "source": "https://www.reddit.com/r/AgentSkills/comments/1oawf2p/claude_skills_megathread_templates_tutorials_and/",
+      "checked_on": "2026-12-11"
+    },
+    "sideproject": {
+      "path": "posts/reddit/sideproject.md",
+      "status": "eligible",
+      "note": "Use the sidebar title format for the source-link submission and leave the maker feedback question in the accompanying comment.",
+      "source": "https://old.reddit.com/r/SideProject/",
+      "checked_on": "2026-12-11"
+    }
+  },
+  "dev_review": {
+    "status": "conditional",
+    "note": "The standalone lesson discloses AI drafting. The intended author must verify the example and firsthand understanding, select an accurate disclosure tier and confirm an educational purpose. A promotional article would be excluded.",
+    "source": "https://dev.to/guidelines-for-ai-assisted-articles-on-dev",
+    "checked_on": "2026-12-11"
+  }
+}

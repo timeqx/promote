@@ -1,13 +1,20 @@
 """Local publication reservations, receipts and engagement samples shared by publishers."""
 
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import hashlib
 import json
 import sqlite3
 import uuid
 
 from check_campaign import check_campaign
+
+
+def require_recent_review(review):
+    age = (datetime.now(timezone.utc).date() - date.fromisoformat(review["checked_on"])).days
+    if age < 0 or age > 30:
+        raise ValueError("Review the current destination rules again and preview for new approval. "
+                         "The review must be within the last 30 days and cannot be future-dated.")
 
 
 def fingerprint(value):

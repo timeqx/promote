@@ -4,7 +4,13 @@ Turn a shipped project or a specific release into a launch campaign from inside 
 
 ## Use it in a project
 
-Extract [promote-skill.zip](promote-skill.zip) into your project's skill directory, or copy the entire [promote skill folder](skills/promote) there. The installed path should end in `skills/promote/SKILL.md`.
+From the project you want to promote, run:
+
+```sh
+npx skills add https://github.com/timeqx/promote --skill promote
+```
+
+Select your coding agent when prompted. For a versioned offline install, extract `promote-skill.zip` from a release into one of the directories below. You can also extract the [bundled ZIP](promote-skill.zip) or copy the [skill folder](skills/promote). The installed path ends in `skills/promote/SKILL.md`. [GitHub releases](https://github.com/timeqx/promote/releases) · [Skills installer](https://github.com/vercel-labs/skills)
 
 | Agent | Project skill directory |
 | --- | --- |
@@ -30,7 +36,7 @@ The default `auto` mode looks for an existing video first. Choose `existing` to 
 
 ## The campaign
 
-Open `promote-output/brief.md` for the launch angle and evidence. The `posts/` directory contains the selected drafts for Reddit, DEV, X, LinkedIn, Hacker News, Product Hunt, YouTube, TikTok, GitHub, or Indie Hackers. In `distribution.md`, the agent records community rules, sources, and conditions for posting. Offline runs flag destinations for manual checks.
+Open `strategy.md` for the recommended destinations, audience fit and posting conditions. In `brief.md` you can trace product claims to source. The `posts/` directory contains the selected drafts, including individual subreddit drafts when their audience or rules differ. In `distribution.md`, the agent records rules, sources and any manual checks.
 
 `manifest.json` identifies the release, draft files, and media reference. Existing videos stay where they are. New runs keep prior campaign directories. Publication is a separate, explicitly approved action.
 
@@ -40,9 +46,15 @@ To repeat the package check locally, run this from the Promote source directory 
 python skills/promote/scripts/check_campaign.py path/to/promote-output
 ```
 
+### Promote launches itself
+
+The [complete campaign](examples/promote) uses the public 0.4.0 source snapshot. Follow the [Reddit community handoffs](examples/promote/posts/reddit.md), read the [DEV technical article](examples/promote/posts/dev.md), or see the [LinkedIn post](examples/promote/posts/linkedin.md). The [launch strategy](examples/promote/strategy.md) explains which destinations to try and which need a maker review.
+
+![Terminal demo showing the example campaign passing validation, its DEV preview and its offline campaign report](docs/campaign-demo.gif)
+
 ## Optional Rust CLI
 
-Run `cargo install --path . --locked` from the Promote source directory to install the CLI. Then run these commands from the project you want to promote. Each command prints JSON.
+The release workflow packages a native CLI for each tested runner OS and architecture. Place the matching executable on PATH as `promote` (Windows: `promote.exe`) and set its execute bit on Unix. To build locally, run `cargo install --path . --locked` from the Promote source directory. Each command prints JSON.
 
 | Command | Result |
 | --- | --- |
@@ -61,6 +73,8 @@ Set defaults in a `.promote.json` file at the project root. Individual campaign 
 ```
 
 The [GitHub Actions workflow](.github/workflows/release-context.yml) attaches a `promote-release-context` artifact to the workflow run when a GitHub release is published or a maintainer runs the workflow for a tag. Download the JSON and give it to the agent with the project. To use the [composite action](action.yml) from another repository, check out the target project's full Git history and reference this action at its published repository and revision. Its `tag` input names the exact release. Its `path` output points to the resulting JSON on the runner.
+
+To generate drafts on a Linux runner, enable `generate` on the manual workflow and supply the `OPENAI_API_KEY` repository secret. A calling workflow can pass `generate: 'true'` and the `openai-api-key` input to the composite action. Codex reads the tagged source and returns a text-only campaign. A separate step verifies the release identity and campaign files before exposing `campaign-path`. Download the `promote-campaign` artifact to review. This opt-in run uses the supplied OpenAI account.
 
 ## Publish and measure a DEV article
 
@@ -99,4 +113,17 @@ python scripts/hackernews.py metrics ../promote-output
 
 The handoff and saved campaign comparisons work offline. The tracking and metrics commands use the public HN API. [Hacker News workflow](skills/promote/references/hackernews.md)
 
-DEV Community and GitHub Releases support approved publication. Hacker News supports manual submission and verified tracking. The other seven channels produce manual posting packages. [Phase 4 roadmap](promote) · [MIT License](skills/promote/LICENSE)
+## Read campaign results
+
+From the installed skill folder, point the report at a project or pass individual campaign directories in the order you want to compare them.
+
+```sh
+python scripts/report.py --project path/to/project
+python scripts/report.py path/to/promote-output path/to/promote-output-2 --json
+```
+
+The report reads local receipts and the latest dated engagement or release-download samples. It labels manual channels and missing measurements. To include attributed traffic, save a `traffic.json` beside the campaign manifest using your analytics export. For example, a measured zero can be recorded as `{"visits":0,"source":"Campaign-tagged visits from server logs","from":"2026-12-01","through":"2026-12-07"}`. Keep the source and observation window with the count.
+
+DEV and GitHub require an eligible rules review dated within the last 30 UTC calendar days before a new publication. Renew an expired review by checking the destination rules, updating the manifest and previewing again. Previously recorded receipts remain available offline.
+
+[Roadmap](docs/roadmap.md) · [Agent generation evaluations](docs/evaluations.md) · [MIT License](LICENSE)

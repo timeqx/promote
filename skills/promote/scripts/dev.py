@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 from check_campaign import check_campaign, check_review, read_output
-from distribution import CampaignStore, clear_pending, prior_receipt, recorded, reserve, save_receipt, with_approval
+from distribution import CampaignStore, clear_pending, prior_receipt, recorded, require_recent_review, reserve, save_receipt, with_approval
 
 store = CampaignStore("DEV", ("reactions", "comments"))
 DB_NAME = store.filename
@@ -102,6 +102,7 @@ def publish(root, account, approval, request=api):
         prior = prior_receipt(db, approval)
         if prior:
             return prior
+        require_recent_review(plan["rules_review"])
         key = os.environ.get("DEV_API_KEY")
         if not key or not key.isascii() or not key.isprintable() or key != key.strip():
             raise ValueError("Set a valid DEV_API_KEY for the approved account")
