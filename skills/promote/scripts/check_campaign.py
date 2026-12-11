@@ -3,7 +3,9 @@
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 OPTIONS = json.loads(Path(__file__).with_name("options.json").read_text(encoding="utf-8"))
@@ -11,6 +13,21 @@ OPTIONS = json.loads(Path(__file__).with_name("options.json").read_text(encoding
 
 def has_text(value):
     return isinstance(value, str) and bool(value.strip())
+
+
+def check_dev_review(review):
+    if not isinstance(review, dict) or review.get("status") not in (
+        "eligible", "conditional", "excluded", "unverified"
+    ) or not has_text(review.get("note")):
+        raise ValueError("dev_review needs a destination status and a review note")
+    if review["status"] != "unverified":
+        source = urlsplit(review.get("source") if isinstance(review.get("source"), str) else "")
+        if source.scheme != "https" or source.netloc != "dev.to" or source.path in ("", "/"):
+            raise ValueError("dev_review needs a direct DEV rules URL")
+        try:
+            date.fromisoformat(review["checked_on"])
+        except (ValueError, TypeError, KeyError) as error:
+            raise ValueError("dev_review needs an ISO review date") from error
 
 
 def read_output(root, name):
@@ -59,6 +76,10 @@ def check_campaign(directory):
     posts = manifest.get("posts")
     if not isinstance(posts, dict) or not posts:
         raise ValueError("Expected at least one platform in posts")
+    if "dev_review" in manifest:
+        if "dev" not in posts:
+            raise ValueError("dev_review requires a DEV draft")
+        check_dev_review(manifest["dev_review"])
     for platform, filename in posts.items():
         if platform not in OPTIONS["platforms"] or filename != f"posts/{platform}.md":
             raise ValueError(f"Invalid platform or draft path: {platform!r}, {filename!r}")

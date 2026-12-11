@@ -29,6 +29,7 @@ The following illustrates the exact manifest shape for a text-only campaign. Rep
 - `video.mode` is the requested mode. The outcome for `none` is `none`. For `auto`, use `existing`, `generated`, or `none`. For `existing`, use `existing` or `unavailable`. For `generate`, use `generated` or `unavailable`.
 - For existing or generated videos, `reference` is a nonempty media URL, local path relative to the campaign directory, or an attachment/private-input label. Otherwise it is null. In `note`, describe what was verified, or the reason the campaign has no video.
 - `posts` maps each selected canonical platform ID to `posts/<id>.md`, relative to the campaign directory. Its keys are the complete platform selection. All campaigns produced by this skill have `status` set to `draft`.
+- For a selected DEV destination, include a `dev_review` object recording the specific draft's `status` (eligible, conditional, excluded or unverified) and explanatory `note`. For verified decisions include a direct DEV rules URL in `source` and the actual ISO review date in `checked_on`. The publisher treats older manifests without this optional field as unverified.
 
 From any working directory, run the script from the **installed skill folder**, passing the actual output directory. Quote both paths if needed.
 

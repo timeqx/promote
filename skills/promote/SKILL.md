@@ -1,9 +1,9 @@
 ---
 name: promote
-description: Turn a shipped project, deployment, or software release into a launch campaign. Use for launch posts, a release-specific promotion package, or finding communities where the maker can share it. Reuse a supplied demo or optionally compose with Brag for video.
+description: Turn a shipped project, deployment, or software release into a launch campaign. Use for platform-specific drafts, community discovery, approved DEV Community publication, or comparing DEV campaign engagement. Reuse a supplied demo or optionally compose with Brag for video.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Promote
@@ -50,3 +50,5 @@ When the CLI and ffprobe are available, `promote media FILE` checks for a local 
 5. Run the bundled checker, or verify the same contract with the host if Python is unavailable. Read the pasteable sections against the evidence and any destination rules you could verify. Leave outstanding rule checks visible in distribution. Return the campaign directory, selected platforms, media outcome, and any concrete action needed before posting.
 
 Campaign generation ends with local drafts. Publishing or scheduling requires the user's explicit approval of the final content, destination/account, and timing for that action. A draft or manifest never grants that approval.
+
+When asked to publish a DEV article or measure an earlier publication, follow [DEV distribution](references/dev-distribution.md). Show the exact preview before requesting approval. Metrics, comparisons and publication recovery have separate commands.

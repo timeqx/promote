@@ -62,4 +62,17 @@ Set defaults in a `.promote.json` file at the project root. Individual campaign 
 
 The [GitHub Actions workflow](.github/workflows/release-context.yml) attaches a `promote-release-context` artifact to the workflow run when a GitHub release is published or a maintainer runs the workflow for a tag. Download the JSON and give it to the agent with the project. To use the [composite action](action.yml) from another repository, check out the target project's full Git history and reference this action at its published repository and revision. Its `tag` input names the exact release. Its `path` output points to the resulting JSON on the runner.
 
-The [original brief](promote) includes the remaining roadmap for publishing integrations and engagement analytics. Promote uses the [MIT License](skills/promote/LICENSE).
+## Publish and measure a DEV article
+
+Ask the agent to preview the campaign's DEV article for your username. It shows the complete post, its destination rules review, and requests approval before publishing. A draft needs an eligible review in its manifest. Older campaigns can be previewed while that review is pending. For direct use, run these commands from the installed skill folder with Python 3.9 or later. Replace the campaign paths with your own.
+
+```sh
+python scripts/dev.py preview ../promote-output --account myusername
+python scripts/dev.py publish ../promote-output --account myusername --approve REVIEWED_DIGEST
+python scripts/dev.py metrics ../promote-output
+python scripts/dev.py compare ../promote-output ../promote-output-2
+```
+
+Publishing reads the personal account's `DEV_API_KEY` from the environment. Preview and comparison work offline. Metrics use the published article's public reaction and comment counts. Keep the campaign's `dev-distribution.sqlite3` beside its manifest so future runs can find the receipt, recover interrupted attempts, and compare observations. [Distribution and recovery guide](skills/promote/references/dev-distribution.md)
+
+DEV Community is the first publishing integration in [Phase 4 of the roadmap](promote). The other nine channels produce manual posting packages. Promote uses the [MIT License](skills/promote/LICENSE).
