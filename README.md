@@ -46,6 +46,14 @@ To repeat the package check locally, run this from the Promote source directory 
 python skills/promote/scripts/check_campaign.py path/to/promote-output
 ```
 
+For a Git-backed release, the manifest can pair exact wording from a draft with a source excerpt. Pass the project's local checkout to check both quotes against the draft and the recorded commit. This command checks Promote's own launch campaign.
+
+```sh
+python skills/promote/scripts/check_campaign.py examples/promote --source-repo .
+```
+
+The check identifies the draft or source file when a quote has changed. The reviewer decides whether the cited passage supports the claim.
+
 ### Promote launches itself
 
 The [complete campaign](examples/promote) uses the public 0.4.0 source snapshot. Follow the [Reddit community handoffs](examples/promote/posts/reddit.md), read the [DEV technical article](examples/promote/posts/dev.md), or see the [LinkedIn post](examples/promote/posts/linkedin.md). The [launch strategy](examples/promote/strategy.md) explains which destinations to try and which need a maker review.
@@ -74,7 +82,7 @@ Set defaults in a `.promote.json` file at the project root. Individual campaign 
 
 The [GitHub Actions workflow](.github/workflows/release-context.yml) attaches a `promote-release-context` artifact to the workflow run when a GitHub release is published or a maintainer runs the workflow for a tag. Download the JSON and give it to the agent with the project. To use the [composite action](action.yml) from another repository, check out the target project's full Git history and reference this action at its published repository and revision. Its `tag` input names the exact release. Its `path` output points to the resulting JSON on the runner.
 
-To generate drafts on a Linux runner, enable `generate` on the manual workflow and supply the `OPENAI_API_KEY` repository secret. A calling workflow can pass `generate: 'true'` and the `openai-api-key` input to the composite action. Codex reads the tagged source and returns a text-only campaign. A separate step verifies the release identity and campaign files before exposing `campaign-path`. Download the `promote-campaign` artifact to review. This opt-in run uses the supplied OpenAI account.
+To generate drafts on a Linux runner, enable `generate` on the manual workflow and supply the `OPENAI_API_KEY` repository secret. A calling workflow can pass `generate: 'true'` and the `openai-api-key` input to the composite action. Codex reads the tagged source and returns a text-only campaign. A separate step verifies the release identity, campaign files and cited draft and source excerpts before exposing `campaign-path`. Download the `promote-campaign` artifact to review. This opt-in run uses the supplied OpenAI account.
 
 ## Publish and measure a DEV article
 
@@ -123,6 +131,15 @@ python scripts/report.py path/to/promote-output path/to/promote-output-2 --json
 ```
 
 The report reads local receipts and the latest dated engagement or release-download samples. It labels manual channels and missing measurements. To include attributed traffic, save a `traffic.json` beside the campaign manifest using your analytics export. For example, a measured zero can be recorded as `{"visits":0,"source":"Campaign-tagged visits from server logs","from":"2026-12-01","through":"2026-12-07"}`. Keep the source and observation window with the count.
+
+To compare launches after similar exposure, select a day since each publication. Day 0 covers the first 24 hours. Day 1 starts at 24 hours and ends just before 48 hours.
+
+```sh
+python scripts/report.py --project path/to/project --age-day 1
+python scripts/dev.py compare path/to/promote-output path/to/promote-output-2 --age-day 1
+```
+
+The report uses the last observation recorded within that window and shows its actual age. GitHub and Hacker News accept the same option on `compare`. The provider commands calculate a difference when both publications have a matching sample. A missed day appears as a gap in the report. Traffic keeps the dates from its analytics export.
 
 DEV and GitHub require an eligible rules review dated within the last 30 UTC calendar days before a new publication. Renew an expired review by checking the destination rules, updating the manifest and previewing again. Previously recorded receipts remain available offline.
 

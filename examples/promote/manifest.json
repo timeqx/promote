@@ -14,6 +14,32 @@
     "note": "The maker requested a text-only campaign."
   },
   "strategy": "strategy.md",
+  "source_evidence": [
+    {
+      "draft": "posts/reddit/agentskills.md",
+      "claim": "Generating the draft uses your existing agent session.",
+      "source_path": "README.md",
+      "excerpt": "It uses your existing agent session and requires no separate AI API key."
+    },
+    {
+      "draft": "posts/reddit/sideproject.md",
+      "claim": "track the score and comments",
+      "source_path": "skills/promote/scripts/hackernews.py",
+      "excerpt": "return store.sample(db, {\"score\": story.get(\"score\"), \"comments\": story.get(\"descendants\")})"
+    },
+    {
+      "draft": "posts/dev.md",
+      "claim": "Its source-URL field is absent. Ask for the exact human-written title and check that the returned item contains text before accepting it.",
+      "source_path": "skills/promote/scripts/hackernews.py",
+      "excerpt": "elif story.get(\"url\") or title != target[\"text_title\"] or not isinstance(story.get(\"text\"), str) or not story[\"text\"].strip():"
+    },
+    {
+      "draft": "posts/linkedin.md",
+      "claim": "If the remote tag points to a different commit when the publisher checks it, the publisher stops there.",
+      "source_path": "skills/promote/scripts/github_release.py",
+      "excerpt": "raise ValueError(\"The remote tag does not point to the reviewed commit\")"
+    }
+  ],
   "posts": {
     "reddit": "posts/reddit.md",
     "dev": "posts/dev.md",

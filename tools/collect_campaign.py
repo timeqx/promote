@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/promote/scr
 from check_campaign import OPTIONS, check_campaign
 
 
-def collect(response, context, output):
+def collect(response, context, output, *, source_repo=None):
     release = context["release"]
     manifest = response["manifest"]
     draft_release = manifest.get("release")
@@ -45,7 +45,7 @@ def collect(response, context, output):
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text(content, encoding="utf-8")
         (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        check_campaign(root)
+        check_campaign(root, source_repo=source_repo)
         root.rename(output)
 
 
@@ -53,10 +53,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("response", "context", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--source-repo", type=Path, help="Require source evidence from this release checkout")
     args = parser.parse_args()
     try:
         collect(json.loads(args.response.read_text(encoding="utf-8")),
-                json.loads(args.context.read_text(encoding="utf-8")), args.output)
+                json.loads(args.context.read_text(encoding="utf-8")), args.output, source_repo=args.source_repo)
     except (ValueError, TypeError, AttributeError, KeyError, OSError) as error:
         parser.exit(1, f"Could not collect generated campaign: {error}\n")
 

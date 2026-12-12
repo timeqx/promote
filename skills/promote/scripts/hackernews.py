@@ -12,7 +12,7 @@ import sqlite3
 from urllib.parse import urlsplit, urlunsplit
 
 from check_campaign import check_campaign, read_output
-from distribution import CampaignStore, fingerprint, prior_receipt, record_existing, recorded
+from distribution import CampaignStore, add_age_day_option, fingerprint, prior_receipt, record_existing, recorded
 
 
 store = CampaignStore("HackerNews", ("score", "comments"))
@@ -140,6 +140,7 @@ def main():
             evidence.add_argument("--text-title", help="Exact human-written title of a text story")
         elif name == "compare":
             cmd.add_argument("second", type=Path)
+            add_age_day_option(cmd)
     args = parser.parse_args()
     try:
         root = args.campaign.resolve()
@@ -152,7 +153,7 @@ def main():
         elif args.command == "metrics":
             result = measure(root)
         else:
-            result = store.compare(root, args.second.resolve())
+            result = store.compare(root, args.second.resolve(), age_day=args.age_day)
         print(json.dumps(result, indent=2))
     except (ValueError, OSError, http.client.HTTPException, sqlite3.Error) as error:
         parser.exit(1, f"Hacker News distribution: {error}\n")

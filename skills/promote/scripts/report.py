@@ -1,7 +1,7 @@
 """Summarize local campaign receipts, latest engagement and attributed traffic."""
 
 import argparse
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 import re
@@ -10,6 +10,7 @@ import sys
 
 from check_campaign import check_campaign, has_text, read_output
 from dev import store as dev
+from distribution import add_age_day_option
 from github_release import store as github
 from hackernews import store as hackernews
 
@@ -33,33 +34,49 @@ def traffic(root):
     return {key: data[key] for key in ("visits", "source", "from", "through")}
 
 
-def campaign_report(root):
+def campaign_report(root, *, age_day=None):
     root = root.resolve()
     check_campaign(root)
     manifest = json.loads(read_output(root, "manifest.json"))
     channels = {}
     for name in manifest["posts"]:
         store = STORES.get(name)
-        state = store.status(root) if store else {"status": "manual / untracked", "latest": None}
-        channels[name] = {"status": state["status"], "latest": state["latest"],
-                          "receipt": state.get("receipt")}
-    return {"directory": str(root), "project": manifest["project"], "release": manifest["release"],
-            "channels": channels, "traffic": traffic(root)}
+        if store:
+            state = store.status(root, age_day=age_day)
+            channels[name] = {key: state[key] for key in
+                              ("status", "receipt", "latest", "sample", "sample_note", "age_seconds", "undated_samples")
+                              if key in state}
+        else:
+            sample_field = "latest" if age_day is None else "sample"
+            channels[name] = {"status": "manual / untracked", "receipt": None, sample_field: None}
+    report = {"directory": str(root), "project": manifest["project"], "release": manifest["release"],
+              "channels": channels, "traffic": traffic(root)}
+    if age_day is not None:
+        report["age_day"] = age_day
+    return report
 
 
 def display(report):
     release = report["release"]
     lines = [f"{report['project']} | {release['label'] if release else 'project campaign'}",
              report["directory"]]
+    day = report.get("age_day")
+    if day is not None:
+        lines.append(f"  Publication age day {day} ({day * 24} to under {(day + 1) * 24} hours)")
     for name, channel in report["channels"].items():
-        sample = channel["latest"]
-        metrics = "no recorded sample"
+        sample = channel["latest" if day is None else "sample"]
+        metrics = channel.get("sample_note", "no recorded sample")
         if sample:
             metrics = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in sample.items() if k != "observed_at")
             metrics += " as of " + sample["observed_at"]
+            if day is not None:
+                metrics += f" (age {timedelta(seconds=channel['age_seconds'])})"
+        if channel.get("undated_samples"):
+            metrics += f" ({channel['undated_samples']} samples without a usable timestamp)"
         lines.append(f"  {name:<12} {channel['status']:<19} {metrics}")
     observed = report["traffic"]
-    lines.append("  Traffic      " + (f"{observed['visits']} visits, {observed['from']} through "
+    traffic_label = "Traffic (export window)" if day is not None else "Traffic     "
+    lines.append(f"  {traffic_label} " + (f"{observed['visits']} visits, {observed['from']} through "
                  f"{observed['through']} ({observed['source']})" if observed else "no attributed traffic supplied"))
     return "\n".join(lines)
 
@@ -69,6 +86,7 @@ def main():
     parser.add_argument("campaigns", nargs="*", type=Path, help="Campaign directories in comparison order")
     parser.add_argument("--project", type=Path, help="Discover numbered campaign directories in this project (default: current directory)")
     parser.add_argument("--json", action="store_true", help="Include the recorded publication receipts")
+    add_age_day_option(parser)
     args = parser.parse_args()
     if args.project and args.campaigns:
         parser.error("Choose explicit campaigns or a project directory")
@@ -86,7 +104,7 @@ def main():
     reports, issues = [], []
     for directory in directories:
         try:
-            reports.append(campaign_report(directory))
+            reports.append(campaign_report(directory, age_day=args.age_day))
         except (ValueError, OSError, sqlite3.Error) as error:
             issues.append({"directory": str(directory), "error": str(error)})
     if args.json:

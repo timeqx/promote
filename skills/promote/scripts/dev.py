@@ -11,7 +11,8 @@ import sqlite3
 import sys
 
 from check_campaign import check_campaign, check_review, read_output
-from distribution import CampaignStore, clear_pending, prior_receipt, recorded, require_recent_review, reserve, save_receipt, with_approval
+from distribution import (CampaignStore, add_age_day_option, clear_pending, prior_receipt, recorded,
+                          require_recent_review, reserve, save_receipt, with_approval)
 
 store = CampaignStore("DEV", ("reactions", "comments"))
 DB_NAME = store.filename
@@ -170,6 +171,7 @@ def main():
             cmd.add_argument("--attempt", required=True, help="Pending attempt verified absent on DEV")
         if name == "compare":
             cmd.add_argument("second", type=Path)
+            add_age_day_option(cmd)
     args = parser.parse_args()
     try:
         root = args.campaign.resolve()
@@ -186,7 +188,7 @@ def main():
         elif args.command == "metrics":
             result = measure(root)
         else:
-            result = compare(root, args.second.resolve())
+            result = compare(root, args.second.resolve(), age_day=args.age_day)
         print(json.dumps(result, indent=2))
     except (ValueError, OSError, http.client.HTTPException, sqlite3.Error) as error:
         parser.exit(1, f"DEV distribution: {error}\n")

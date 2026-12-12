@@ -11,7 +11,8 @@ import sqlite3
 from urllib.parse import quote
 
 from check_campaign import check_campaign, read_output
-from distribution import CampaignStore, clear_pending, prior_receipt, record_existing, recorded, require_recent_review, reserve, save_receipt, with_approval
+from distribution import (CampaignStore, add_age_day_option, clear_pending, prior_receipt, record_existing,
+                          recorded, require_recent_review, reserve, save_receipt, with_approval)
 
 
 store = CampaignStore("GitHub", ("reactions", "asset_downloads"))
@@ -254,6 +255,7 @@ def main():
             cmd.add_argument("--attempt", required=True)
         if name == "compare":
             cmd.add_argument("second", type=Path)
+            add_age_day_option(cmd)
     args = parser.parse_args()
     root = args.campaign.resolve()
     try:
@@ -270,7 +272,7 @@ def main():
         elif args.command == "metrics":
             result = measure(root)
         elif args.command == "compare":
-            result = store.compare(root, args.second.resolve())
+            result = store.compare(root, args.second.resolve(), age_day=args.age_day)
         else:
             result = store.status(root)
         print(json.dumps(result, indent=2))

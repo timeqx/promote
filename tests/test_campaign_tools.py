@@ -9,6 +9,7 @@ from contextlib import closing
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "skills/promote/scripts")]
 from collect_campaign import collect
+from check_campaign import check_campaign
 from distribution import record_existing
 from report import campaign_report, github
 
@@ -75,3 +76,63 @@ class CampaignToolsTest(unittest.TestCase):
         self.assertEqual(report["traffic"], traffic)
         state = report["channels"]["github"]
         self.assertEqual((state["status"], state["latest"]["asset_downloads"]), ("published", 0))
+
+    def test_source_evidence_uses_the_release_commit_and_the_community_draft(self):
+        repo = self.project / "source checkout"
+        repo.mkdir()
+        def git(*args):
+            return subprocess.run(["git", *args], cwd=repo, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+
+        git("init")
+        source = repo / "release notes.txt"
+        source.write_bytes("Version one\r\nCafé edition\r\n".encode())
+        git("add", "--", source.name)
+        git("-c", "user.email=test@example.invalid", "-c", "user.name=Tester", "commit", "-m", "Release")
+        commit = git("rev-parse", "HEAD")
+        source.write_text("Later version", encoding="utf-8")
+
+        self.context["release"]["source"] = commit
+        manifest = self.response["manifest"]
+        manifest["release"]["source"] = commit
+        draft = "posts/reddit/sideproject.md"
+        evidence = {"draft": draft, "claim": "sideproject", "source_path": source.name,
+                    "excerpt": "Version one\nCafé edition"}
+        manifest["source_evidence"] = [evidence]
+
+        for field, value, diagnostic in (
+            ("excerpt", "Later version", "excerpt missing"),
+            ("source_path", "untracked.txt", "missing source file"),
+            ("source_path", "../release notes.txt", "repository-relative"),
+            ("draft", "strategy.md", "registered draft"),
+            ("claim", "other community", "claim missing"),
+        ):
+            with self.subTest(field=field, value=value):
+                manifest["source_evidence"] = [{**evidence, field: value}]
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    collect(self.response, self.context, self.output, source_repo=repo)
+                self.assertEqual(list(self.project.iterdir()), [repo])
+
+        manifest["source_evidence"] = [evidence]
+        collect(self.response, self.context, self.output, source_repo=repo)
+        self.assertEqual(check_campaign(self.output, source_repo=repo), 2)
+        self.assertEqual(source.read_text(encoding="utf-8"), "Later version")
+        (self.output / draft).write_text("A rewritten claim", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "claim missing"):
+            check_campaign(self.output)
+
+    def test_source_audit_requires_evidence_and_a_commit_only_when_requested(self):
+        collect(self.response, self.context, self.output)
+        self.assertEqual(check_campaign(self.output), 2)
+        with self.assertRaisesRegex(ValueError, "at least one cited"):
+            check_campaign(self.output, source_repo=ROOT)
+        manifest = self.response["manifest"]
+        manifest["source_evidence"] = [{"draft": "posts/github.md", "claim": "posts/github.md",
+                                       "source_path": "README.md", "excerpt": "hello"}]
+        manifest_file = self.output / "manifest.json"
+        for revision, diagnostic in (("HEAD", "full release commit"), ("0" * 40, "unavailable")):
+            with self.subTest(revision=revision):
+                manifest["release"] = {"label": "v1", "source": "Release notes", "commit": revision}
+                manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    check_campaign(self.output, source_repo=ROOT)

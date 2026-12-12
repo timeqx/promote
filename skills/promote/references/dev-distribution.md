@@ -19,6 +19,8 @@ If DEV has definitively rejected the request, the command reports the HTTP statu
 
 ## Measure and compare
 
+Use `compare FIRST_CAMPAIGN SECOND_CAMPAIGN --age-day 1` to compare observations taken 24 to under 48 hours after each article was published. The response includes the observed age in seconds for each article. Day 0 covers the first 24 hours.
+
 `python scripts/dev.py metrics CAMPAIGN` fetches public reactions and comments for the recorded article and saves a UTC observation. `python scripts/dev.py status CAMPAIGN` shows its latest sample. `python scripts/dev.py compare FIRST_CAMPAIGN SECOND_CAMPAIGN` works offline and reports both latest samples plus the signed difference (second minus first). Include publication and observation times in comparisons so readers can judge differences in exposure. These are cumulative counts.
 
 The integration targets personal DEV articles using the [Forem API](https://developers.forem.com/api/v1).

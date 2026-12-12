@@ -54,3 +54,26 @@ python "<skill-folder>/scripts/check_campaign.py" "<campaign-directory>"
 ```
 
 The checker validates package structure, manifest fields, mode/outcome consistency, and the files listed under `posts/`. The agent reviews claim accuracy, the media itself, copy quality and destination rules.
+
+### Cite source for a release claim
+
+When a draft makes a product claim backed by an inspected Git revision, include a `source_evidence` array in the manifest. Pin the full Git commit hash in `release.commit`, or in `release.source` if that field contains only the hash. Use a short, exact quote from the registered draft, the path from the repository root with forward slashes, and a short UTF-8 excerpt from the file at that commit. Choose material that can travel with the campaign. Each record can point to a platform post or an individual Reddit draft.
+
+```json
+"source_evidence": [
+  {
+    "draft": "posts/reddit/agentskills.md",
+    "claim": "Generating the draft uses your existing agent session.",
+    "source_path": "README.md",
+    "excerpt": "It uses your existing agent session and requires no separate AI API key."
+  }
+]
+```
+
+The standard package check matches each recorded claim to its draft. To also match every excerpt to the committed file, run the command below with a checkout containing the recorded commit. This mode requires at least one evidence record. Earlier v1 packages and campaigns based on other kinds of evidence can use the standard check.
+
+```sh
+python "<skill-folder>/scripts/check_campaign.py" "<campaign-directory>" --source-repo "<project-checkout>"
+```
+
+Review the surrounding source to decide whether it supports the meaning and scope of the claim.

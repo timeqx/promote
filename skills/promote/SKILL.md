@@ -26,6 +26,8 @@ For a named release, resolve the exact tag or published release record. Read the
 
 The optional terminal command `promote release TAG` supplies the exact local tag and commit. A CI-generated `release-context.json` provides the same starting point. Inspect the corresponding source or notes before drafting claims.
 
+For releases with a known Git commit and inspectable source, record the draft wording and a short supporting source excerpt in the manifest's `source_evidence`. Cite the individual community draft when the Reddit index links to several posts. Choose excerpts suitable for sharing with the campaign. Keep evidence from demos, deployments, or private material in the brief using appropriate locators.
+
 ## Resolve the video
 
 | Requested mode | Action |
@@ -45,7 +47,7 @@ When the CLI and ffprobe are available, `promote media FILE` checks for a local 
 
 Before drafting, compare destinations by audience fit, current posting eligibility, suitability of the material and available assets. In `strategy.md`, rank recommended destinations, explain each choice with concrete evidence and give the next action. Separate held or excluded destinations from that ranking and explain what would change the decision. Honor explicitly requested channels even when the appropriate deliverable is a private brief. Use qualitative priorities unless the user asks for scores.
 
-When earlier campaigns exist, use `scripts/report.py` on their directories. Cite the observation date and metric when it changes the strategy. Record one question to test next time. A missing measurement is unknown and different observation periods limit comparisons.
+When earlier campaigns exist, use `scripts/report.py` on their directories. To compare launches at a similar age, pass `--age-day N` to the report or a provider's `compare` command. Day 0 covers the first 24 hours after each publication. Cite the observation date, actual age and metric when the comparison changes the strategy. If a campaign missed the window, identify the gap. Keep any attributed visits with their export dates. Record one question to test next time.
 
 ## Write the campaign
 
@@ -54,7 +56,7 @@ When earlier campaigns exist, use `scripts/report.py` on their directories. Cite
 3. Discover destinations by searching for the audience's actual task, technology, or problem. Read the candidate's own current rules, sidebar, posting guide or designated thread before recommending it. Record the destination, audience fit, direct rules link, date checked, relevant restrictions and action in `distribution.md`. Check self-promotion, AI-assisted content, affiliation, flair, links, timing, and recurring threads where applicable. Mark each candidate **eligible**, **conditional** (give the condition), **excluded**, or **unverified**. A search snippet or another maker's successful post is insufficient to clear a destination. With limited web access, give the user a specific manual check for each plausible candidate. Recommend only destinations whose rules and audience fit the actual draft.
 4. For Reddit, discover communities before drafting. When multiple communities fit, write one distinct draft per community that permits the format. Adapt the question, evidence and submission type to each audience. Link them from `posts/reddit.md` and register them in `reddit_drafts`. For unverified rules, hold any working draft for manual review. If generated copy is prohibited, retain only private research notes in distribution.
 5. Write `manifest.json` last using [the campaign contract](references/campaign.md). Reference `strategy.md` in its `strategy` field. Use a fresh output directory for a new run. For an explicitly requested revision, inspect the existing campaign first and keep the manifest entries for any drafts the user is retaining.
-6. Run the bundled checker, or verify the same contract with the host if Python is unavailable. Read the pasteable sections against the evidence and any destination rules you could verify. Leave outstanding rule checks visible in distribution. Return the campaign directory, selected platforms, media outcome, and any concrete action needed before posting.
+6. Run the bundled checker, or verify the same contract with the host if Python is unavailable. When the campaign cites Git excerpts and a local checkout contains that commit, pass `--source-repo PATH` to match them. If only a source export was available, identify the pending Git check. Read the pasteable sections against the evidence and any destination rules you could verify. Leave outstanding rule checks visible in distribution. Return the campaign directory, selected platforms, media outcome, and any concrete action needed before posting.
 
 Campaign generation ends with local drafts. Publishing or scheduling requires the user's explicit approval of the final content, destination/account, and timing for that action. A draft or manifest never grants that approval.
 

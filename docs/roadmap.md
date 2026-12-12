@@ -11,7 +11,7 @@ Promote starts after a developer ships. The original plan called for a portable 
 | Create | Draft for selected channels. Reddit gets community-specific posts or thread comments. Hacker News gets private maker notes. |
 | Validate | Check the manifest, review sources, inspect the media and verify each public claim against the release. |
 | Distribute | Preview and approve DEV articles and GitHub release notes. Other channels have a manual handoff. |
-| Measure | Save DEV, GitHub and Hacker News observations. Report receipts, engagement, downloads and any attributed traffic in campaign order. |
+| Measure | Save DEV, GitHub and Hacker News observations. Compare engagement and downloads at the same publication age, and report attributed traffic with its own observation dates. |
 | Improve | Use dated observations to choose the next audience or format and record a question to test. Comparable live campaign results are still needed to evaluate the effect. |
 
 ## From project to release

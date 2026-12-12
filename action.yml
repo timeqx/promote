@@ -46,6 +46,9 @@ runs:
           Return only one JSON object with "manifest" (the complete manifest object) and
           "files" (a map of relative campaign Markdown filenames to their complete contents).
           Preserve release.label and release.source from the context verbatim. Include strategy.md.
+          Include source_evidence in the manifest. For each distinct product claim backed by the
+          tagged repository, quote the claim from its draft and a supporting excerpt from its
+          repository-relative source_path. Follow the field names in references/campaign.md.
     - id: collect
       if: inputs.generate == 'true'
       shell: bash
@@ -55,5 +58,5 @@ runs:
       run: |
         set -euo pipefail
         campaign_dir="$(dirname "$PROMOTE_CONTEXT")/campaign"
-        python3 -B "$PROMOTE_ACTION_DIR/tools/collect_campaign.py" "$PROMOTE_CONTEXT.response" "$PROMOTE_CONTEXT" "$campaign_dir"
+        python3 -B "$PROMOTE_ACTION_DIR/tools/collect_campaign.py" "$PROMOTE_CONTEXT.response" "$PROMOTE_CONTEXT" "$campaign_dir" --source-repo "$GITHUB_WORKSPACE"
         printf 'path=%s\n' "$campaign_dir" >> "$GITHUB_OUTPUT"

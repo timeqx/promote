@@ -20,7 +20,8 @@ REVISION = "af4d74163fdcd20e9688bd34fe0ced3cc2d9d303"
 AGENTS = {"codex": ".agents", "claude-code": ".claude", "cursor": ".cursor", "opencode": ".opencode"}
 REQUEST = (f"Use the installed promote skill to prepare a text-only campaign for the public Promote "
            f"skill version 0.4.0 at timeqx/promote commit {REVISION}. The pinned source is in source/. "
-           "The maker wants Reddit, DEV and LinkedIn. Write the campaign to promote-output/.")
+           "The maker wants Reddit, DEV and LinkedIn. Include source_evidence for the release claims "
+           "using the pinned source files. Write the campaign to promote-output/.")
 
 
 def prepare(agent, root):
@@ -33,9 +34,10 @@ def prepare(agent, root):
     print(REQUEST)
 
 
-def evaluate(root):
-    check_campaign(root)
+def evaluate(root, *, require_evidence=False):
     manifest = json.loads(read_output(root, "manifest.json"))
+    verify_evidence = require_evidence or (isinstance(manifest, dict) and "source_evidence" in manifest)
+    check_campaign(root, source_repo=ROOT if verify_evidence else None)
     if set(manifest["posts"]) != {"reddit", "dev", "linkedin"} or manifest["video"]["mode"] != "none":
         raise ValueError("Trial requires Reddit, DEV, LinkedIn and text only")
     release = manifest["release"]
@@ -48,6 +50,8 @@ def evaluate(root):
     article = preview(root, "maker")
     print(f"Verified pinned release, three channels, strategy and DEV preview. "
           f"DEV review: {article['rules_review']['status']}.")
+    print("Matched cited draft text and source excerpts." if verify_evidence else
+          "Legacy campaign has no source excerpts to match.")
 
 
 def main():
@@ -58,12 +62,13 @@ def main():
     setup.add_argument("new_directory", type=Path)
     check = commands.add_parser("check")
     check.add_argument("campaign", type=Path)
+    check.add_argument("--require-evidence", action="store_true", help="Require citations for this generation trial")
     args = parser.parse_args()
     try:
         if args.command == "prepare":
             prepare(args.agent, args.new_directory)
         else:
-            evaluate(args.campaign.resolve())
+            evaluate(args.campaign.resolve(), require_evidence=args.require_evidence)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Evaluation failed: {error}\n")
 

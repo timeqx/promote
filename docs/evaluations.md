@@ -13,7 +13,9 @@ The release case uses the public Promote skill 0.4.0 source at `af4d74163fdcd20e
 
 Separately, the Skills installer copied 0.5.0 into a fresh project for the four agent selections. The installer used the shared `.agents/skills` directory for Codex, Cursor and OpenCode and `.claude/skills` for Claude Code.
 
-The Windows source suite passed 40 tests with ffprobe present. Local Ubuntu passed the 35 Python campaign and distribution tests, verified the ZIP and validated the generated example. The five Rust CLI integration tests ran on Windows. Hosted job results are available after the workflow runs. [Test and package workflow](https://github.com/timeqx/promote/actions/workflows/ci.yml)
+The Windows source suite passed 40 tests with ffprobe present. Local Ubuntu passed the 35 Python campaign and distribution tests, verified the ZIP and validated the generated example. The five Rust CLI integration tests ran on Windows. Hosted CI subsequently passed for the 0.5.0 commit `c1aa6ea`. [Hosted run](https://github.com/timeqx/promote/actions/runs/48708714811)
+
+On December 12, a follow-up review added four source citations to the example manifest, covering both Reddit drafts, DEV and LinkedIn. They quote the original drafts from the Codex trial. The updated checker matches the excerpts against the historical 0.4.0 Git commit. The citations were added after generation.
 
 ## Repeat on a real host
 
@@ -26,7 +28,7 @@ python tools/evaluate.py prepare claude-code path/to/new-trial
 Open that directory in the named agent and give it the exact request printed by the command. The directory contains the candidate skill and the pinned project source. Save the host version, the actual campaign and any missing permissions with the trial result. Run this from the Promote checkout:
 
 ```sh
-python tools/evaluate.py check path/to/new-trial/promote-output
+python tools/evaluate.py check path/to/new-trial/promote-output --require-evidence
 ```
 
 Review the output against the pinned source. Trace a public claim from each draft, check whether the Reddit formats fit their communities, run any code in the DEV article after inspection, and check that the LinkedIn angle speaks to its audience. Verify that unavailable rules remain visible as holds. Record the model, dates and any edits needed before marking the host trial successful.

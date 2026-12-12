@@ -20,4 +20,6 @@ python scripts/hackernews.py status CAMPAIGN
 python scripts/hackernews.py compare FIRST_CAMPAIGN SECOND_CAMPAIGN
 ```
 
+Add `--age-day 0` to the comparison to use the last observation recorded in each story's first 24 hours. A difference requires one observation in that window for each story.
+
 Choose the appropriate track command for the story type. Keep `hackernews-distribution.sqlite3` with the campaign. A campaign tracks one HN story. Repeating the same registration returns its receipt. Metrics refresh verifies the story again and saves its score and total descendant comment count with a UTC observation time. An unavailable story or missing count leaves the last successful observation intact. Status and comparison read local data. Comparison reports the second sample minus the first and includes each story's publication and observation times. [Public HN API](https://github.com/HackerNews/API)

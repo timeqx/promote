@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0  # The campaign evaluation reads its historical source commit.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -38,7 +39,7 @@ jobs:
       - run: cargo test --locked
       - run: python -B -m unittest discover -s tests
       - run: python -B tools/package_skill.py --check
-      - run: python -B tools/evaluate.py check examples/promote
+      - run: python -B tools/evaluate.py check examples/promote --require-evidence
       - name: Build release executable
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
